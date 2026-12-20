@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPARELINQ demo | Find. Connect. Procure.</title>
+<meta name="claude:search" content="SPARELINQ demo, an industrial spare-parts discovery prototype. Search fictional demo inventory for bearings and belts, compare exact and potential matches, manage sample stock, and send simulated quotation requests. Other names: spare parts finder, parts procurement demo, Junction 2027 prototype.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0A1322;--panel:#0F1C30;--field:#081222;--rule:#1E2E47;--text:#E8EFF8;--muted:#8D9EB9;--cyan:#22D3EE;--blue:#4A8DF7;--green:#34D399;--amber:#F5B942;--red:#F38B8B;--sans:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{min-height:100vh;color:var(--text);font:16px/1.55 var(--sans)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:clamp(2.1rem,5vw,3.5rem);font-weight:800;letter-spacing:-.03em}
+h2{font-size:1.65rem;font-weight:800}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:.5em 0}
+.lead{font-size:1.12rem;color:var(--muted);max-width:36em}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-size:.92em}
+.small{font-size:.88rem}
+.flag{color:var(--amber);font-size:.9rem;font-weight:600;margin:6px 0}
+.empty{color:var(--muted);padding:24px 0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.sec{padding:56px 0;border-top:1px solid var(--rule)}
+.view{padding:44px 0 80px}
+[hidden]{display:none!important}
+input,select,textarea{font:inherit;color:inherit;background:var(--field);border:1px solid var(--rule);border-radius:6px;padding:9px 11px;width:100%;min-width:0}
+textarea{min-height:80px;resize:vertical}
+label{display:grid;gap:5px;color:var(--muted);font-size:.88rem;font-weight:600}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button,.btn{font:inherit;font-weight:700;font-size:.95rem;color:var(--text);background:transparent;border:1px solid var(--rule);border-radius:6px;padding:9px 15px;cursor:pointer;display:inline-block;text-decoration:none;white-space:nowrap}
+button:hover,.btn:hover{border-color:var(--cyan);text-decoration:none}
+button:disabled{opacity:.45;cursor:not-allowed;border-color:var(--rule)}
+.primary{background:var(--cyan);border-color:var(--cyan);color:#041820}
+.primary:hover{background:#5BE3F7;border-color:#5BE3F7}
+.danger{color:var(--red);border-color:transparent;padding:6px 8px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(10,19,34,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:800;font-size:1.1rem;letter-spacing:.03em;white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand b{color:var(--cyan)}
+nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+nav a{color:var(--muted);font-weight:600;padding:8px 11px;border-radius:6px;white-space:nowrap}
+nav a:hover{color:var(--text);text-decoration:none}
+nav a[aria-current="page"]{color:var(--text);background:var(--panel)}
+.strip{background:#221B0D;color:#F2D89A;font-size:.88rem;border-bottom:1px solid #4A3A18}
+.strip .wrap{padding-top:8px;padding-bottom:8px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.kicker{color:var(--cyan);font-weight:700;font-size:.9rem;margin:0}
+.board{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.board-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0 14px 14px;border-bottom:1px solid var(--rule);border-left:3px solid var(--c)}
+.row:last-child{border-bottom:0}
+.row p{margin:2px 0 0}
+.tag{color:var(--c);font-weight:700;font-size:.9rem;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.pillars div{padding:16px 0;border-top:1px solid var(--rule)}
+.pillars dt{font-weight:700}
+.pillars dd{margin:4px 0 0;color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:12px 0 12px 40px;border-top:1px solid var(--rule)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:13px;font-family:var(--mono);color:var(--cyan)}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;align-items:end;margin-top:20px}
+.res,.rq,.sup{display:grid;grid-template-columns:160px 1fr auto;gap:18px;padding:18px 0 18px 16px;border-bottom:1px solid var(--rule);border-left:3px solid var(--c)}
+.rq{grid-template-columns:1fr auto}
+.sup{grid-template-columns:1.2fr 1fr auto}
+.kind{color:var(--c);font-weight:700}
+.acts{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+details summary{color:var(--cyan);font-weight:700;cursor:pointer;margin-top:6px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+.det{color:var(--muted);font-size:.92rem;max-width:34em;margin:6px 0 0}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:middle}
+th{color:var(--muted);font-size:.82rem;font-weight:700;background:#0C1830;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td input,td select{width:auto;padding:5px 7px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--cyan);color:#041820;padding:10px 16px;border-radius:6px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:20}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:820px){
+  .hero,.two{grid-template-columns:1fr;gap:28px}
+  .res,.rq,.sup{grid-template-columns:1fr}
+  .acts{flex-direction:row;align-items:center;flex-wrap:wrap}
+  nav a{padding:8px 8px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="SPARELINQ home">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.2 7.4l3.4 8.2M16.8 7.4l-3.4 8.2M7.5 6h9"/></svg>
+      <span>SPARE<b>LINQ</b></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#search" data-nav="search">Search</a>
+      <a href="#rfq" data-nav="rfq">RFQs</a>
+      <a href="#inventory" data-nav="inventory">Inventory</a>
+      <a href="#suppliers" data-nav="suppliers">Suppliers</a>
+    </nav>
+  </div>
+</header>
+<div class="strip"><div class="wrap">Demo mode. All businesses, locations, prices and inventory are fictional sample data. Changes last until you reload the page.</div></div>
+
+<main>
+
+<section id="home" class="view">
+  <div class="wrap hero">
+    <div>
+      <p class="kicker">Junction 2027 | Advantage Vidarbha</p>
+      <h1 style="margin-top:14px">Your Next Spare Part Could Already Be Nearby.</h1>
+      <p class="lead">Discover, match and connect with industrial spare parts across a smarter, connected supplier network.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#search">Try the demo</a>
+        <a class="btn" href="#inventory">Explore inventory</a>
+        <button disabled title="Supplier registration is not part of the demo.">Register as supplier</button>
+      </div>
+      <p class="muted small" style="margin-top:10px">Registration is not available in demo mode. Search, RFQ and inventory work without an account.</p>
+    </div>
+    <div class="board" aria-label="Example search result">
+      <div class="board-head"><span class="mono">SKF 6205 bearing × 4</span><span class="muted small">Butibori · Urgent</span></div>
+      <div class="row" style="--c:var(--green)"><div><h3>Factory B</h3><p class="muted small">8 km · 4 units · Last verified 18 Dec 2026</p></div><span class="tag">Exact match</span></div>
+      <div class="row" style="--c:var(--green)"><div><h3>Dealer C</h3><p class="muted small">12 km · 6 units · Unconfirmed</p></div><span class="tag">Exact match</span></div>
+      <div class="row" style="--c:var(--blue)"><div><h3>Workshop D</h3><p class="muted small">5 km · Quantity not listed · Technical validation required</p></div><span class="tag">Potential match</span></div>
+      <p class="muted small" style="margin:12px 0 0">Example results from the demo inventory. Fictional data.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="sec two">
+      <div>
+        <h2>One missing part can stop a production line.</h2>
+        <p class="lead" style="margin-top:14px">A bearing fails. The factory's own store doesn't have it, so procurement starts calling suppliers one by one. A usable part may sit a few kilometres away, in a paper register or unlisted stock that nobody can search.</p>
+        <p class="muted">"The issue isn't always the absence of spare parts. It's the absence of visibility."</p>
+      </div>
+      <div>
+        <h2>How it works</h2>
+        <ol class="steps" style="margin-top:14px">
+          <li><b>Upload inventory.</b> Suppliers add records from spreadsheets, PDFs or by hand. <span class="muted">File upload is not active in this demo. Sample inventory is preloaded.</span></li>
+          <li><b>Standardise.</b> Names, units and part numbers are cleaned up, and the original supplier wording is kept.</li>
+          <li><b>Search the network.</b> Buyers find exact and potential matches across nearby suppliers.</li>
+          <li><b>Compare.</b> Distance, match type and verification status appear side by side.</li>
+          <li><b>Request a quotation.</b> The buyer asks the supplier to confirm stock and price.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Three things SPARELINQ does differently</h2>
+      <dl class="pillars" style="margin-top:16px">
+        <div><dt>AI-powered inventory digitisation</dt><dd>Spreadsheets, PDFs and scanned lists become structured, searchable records. The AI step is not connected in this demo.</dd></div>
+        <div><dt>Cross-company discovery</dt><dd>Search beyond your own stores, across nearby independent factories, dealers and workshops.</dd></div>
+        <div><dt>Trust-aware matching</dt><dd>Exact matches are kept apart from potential matches. A potential match is never presented as a confirmed replacement.</dd></div>
+      </dl>
+    </section>
+
+    <section class="sec">
+      <h2>Try the bearing scenario.</h2>
+      <p class="lead">A factory in Butibori needs four SKF 6205 bearings urgently. Search the network, pick the verified exact match, and send a quotation request.</p>
+      <div class="ctas"><a class="btn primary" href="#search">Open search</a></div>
+    </section>
+
+    <footer class="sec small muted">
+      <p><b style="color:var(--text)">SPARELINQ</b> · Find. Connect. Procure.</p>
+      <p>Junction 2027 Hackathon · Presented by Advantage Vidarbha, Nagpur · Team Chhole-Bhature: Supesh Khade, Om Athawale, Mrunali Gondane, Tanushree Wakde.</p>
+      <p>Demo prototype. Businesses, locations and inventory shown here are fictional. No real partnerships are implied.</p>
+    </footer>
+  </div>
+</section>
+
+<section id="search" class="view" hidden>
+  <div class="wrap">
+    <h2>Search the network</h2>
+    <p class="muted">Example: SKF 6205 bearing, quantity 4, urgent, Butibori.</p>
+    <form id="sform" class="form">
+      <label>Part name<input id="f-name" value="Bearing"></label>
+      <label>Manufacturer<input id="f-mfr" value="SKF"></label>
+      <label>Part number<input id="f-pn" value="6205"></label>
+      <label>Specifications<input id="f-spec" placeholder="e.g. bore 25 mm"></label>
+      <label>Quantity<input id="f-qty" type="number" min="1" value="4"></label>
+      <label>Preferred location<input id="f-loc" value="Butibori"></label>
+      <label>Urgency<select id="f-urg"><option value="urgent" selected>Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="plan">Planning</option></select></label>
+      <div><button class="primary" type="submit">Search network</button></div>
+    </form>
+
+    <div class="bar">
+      <p id="sum" class="muted small" style="margin:0"></p>
+      <label style="display:flex;align-items:center;gap:8px">Sort by
+        <select id="sort" style="width:auto">
+          <option value="match">Exact matches first</option>
+          <option value="near">Nearest supplier</option>
+          <option value="verified">Verified availability</option>
+          <option value="price">Price</option>
+          <option value="qty">Quantity</option>
+        </select>
+      </label>
+    </div>
+    <div id="results"></div>
+  </div>
+</section>
+
+<section id="rfq" class="view" hidden>
+  <div class="wrap">
+    <h2>Request for quotation</h2>
+    <p class="muted">Demo only. Requests stay in this browser tab and reset when you reload.</p>
+    <div class="two" style="margin-top:20px">
+      <form id="rform" class="form" style="grid-template-columns:1fr">
+        <label>Part and supplier<select id="r-part"></select></label>
+        <p id="r-note" class="flag" hidden>Potential match. Ask the supplier to confirm fit before ordering.</p>
+        <label>Quantity<input id="r-qty" type="number" min="1" value="4"></label>
+        <label>Urgency<select id="r-urg"><option value="urgent" selected>Urgent</option><option value="high">High</option><option value="normal">Normal</option><option value="plan">Planning</option></select></label>
+        <label>Delivery location<input id="r-loc" value="Butibori"></label>
+        <label>Message<textarea id="r-msg" placeholder="Delivery window, packaging or other notes"></textarea></label>
+        <div><button class="primary" type="submit">Send RFQ</button></div>
+      </form>
+      <div>
+        <p id="counts" class="muted small" style="margin-top:0"></p>
+        <div id="rlist"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inventory" class="view" hidden>
+  <div class="wrap">
+    <h2>Inventory</h2>
+    <p class="muted">Sample records for demo suppliers. Edits stay in this tab until you reload.</p>
+    <div class="bar">
+      <input id="inv-q" placeholder="Search by part, number or supplier" style="max-width:340px">
+      <span id="inv-count" class="muted small"></span>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Part</th><th>Part no.</th><th>Supplier</th><th>Qty</th><th>Price</th><th>Status</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden">Actions</span></th></tr></thead>
+        <tbody id="inv"></tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:40px">Add a part</h3>
+    <form id="aform" class="form">
+      <label>Part name<input id="a-name" required></label>
+      <label>Manufacturer<input id="a-mfr"></label>
+      <label>Part number<input id="a-pn" required></label>
+      <label>Category<select id="a-kind"><option value="bearing">Bearing</option><option value="belt">Belt</option><option value="sensor">Sensor</option><option value="other">Other</option></select></label>
+      <label>Quantity<input id="a-qty" type="number" min="0" value="1"></label>
+      <label>Price (₹)<input id="a-price" type="number" min="0"></label>
+      <label>Status<select id="a-status"><option>Verified</option><option selected>Unconfirmed</option><option>Unavailable</option></select></label>
+      <label>Specifications<input id="a-spec"></label>
+      <div><button class="primary" type="submit">Add part</button> <span id="aerr" class="flag"></span></div>
+    </form>
+  </div>
+</section>
+
+<section id="suppliers" class="view" hidden>
+  <div class="wrap">
+    <h2>Supplier network</h2>
+    <p class="muted">Fictional demo suppliers. Locations are approximate areas, and no endorsements are shown. A map view is not configured in demo mode.</p>
+    <div id="sups" style="margin-top:20px"></div>
+  </div>
+</section>
+
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/[\s-]/g,'');
+const money=v=>v==null?'Price on request':'₹'+v.toLocaleString('en-IN');
+const kindOf=s=>(['bearing','belt','sensor','valve'].find(k=>String(s||'').toLowerCase().includes(k))||'other');
+const CLS={exact:['var(--green)','Exact match'],potential:['var(--blue)','Potential match']};
+const ST={Sent:['var(--blue)','Awaiting reply'],Quoted:['var(--green)','Quotation received'],Completed:['var(--muted)','Completed']};
+const SUPS=[['Factory B','Factory','Butibori area'],['Dealer C','Dealer','Hingna area'],['Workshop D','Repair workshop','Wadi area']];
+const DATA=[
+ {id:'p1',name:'Deep groove ball bearing',mfr:'SKF',pn:'6205',kind:'bearing',spec:'Bore 25 mm · OD 52 mm · Open',sup:'Factory B',cat:'Factory',loc:'Butibori area',km:8,qty:4,price:420,status:'Verified',ver:'18 Dec 2026, 10:40'},
+ {id:'p2',name:'Deep groove ball bearing',mfr:'SKF',pn:'6205',kind:'bearing',spec:'Bore 25 mm · OD 52 mm · Open',sup:'Dealer C',cat:'Dealer',loc:'Hingna area',km:12,qty:6,price:395,status:'Unconfirmed',ver:'none yet'},
+ {id:'p3',name:'Ball bearing, sealed',mfr:'Unbranded',pn:'6205-2RS',kind:'bearing',spec:'Bore 25 mm · OD 52 mm · Sealed',sup:'Workshop D',cat:'Repair workshop',loc:'Wadi area',km:5,qty:null,price:null,status:'Unconfirmed',ver:'none yet',flag:true},
+ {id:'p4',name:'V-belt, B section',mfr:'Unbranded',pn:'B-68',kind:'belt',spec:'B section · 1730 mm',sup:'Dealer C',cat:'Dealer',loc:'Hingna area',km:12,qty:10,price:310,status:'Verified',ver:'15 Dec 2026, 16:05'},
+ {id:'p5',name:'Proximity sensor, M12',mfr:'Unbranded',pn:'PX-12N',kind:'sensor',spec:'M12 · NPN · 4 mm',sup:'Factory B',cat:'Factory',loc:'Butibori area',km:8,qty:2,price:650,status:'Unconfirmed',ver:'none yet'}
+];
+let RFQS=[],uid=10,lastQ={qty:4,loc:'Butibori',urg:'urgent'};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('on'),3200);}
+
+function classify(r,q){
+  if(r.status==='Unavailable'||r.kind!==q.kind) return null;
+  const qp=norm(q.pn),rp=norm(r.pn);
+  if(qp&&rp===qp&&(!q.mfr||norm(r.mfr)===norm(q.mfr))) return 'exact';
+  return (!qp||rp.includes(qp))?'potential':null;
+}
+
+function row({r,c},q){
+  const [col,label]=CLS[c];
+  const short=r.qty!=null&&r.qty<q.qty?`<p class="flag">Only ${r.qty} listed. ${q.qty} needed.</p>`:'';
+  const spec=q.spec&&!r.spec.toLowerCase().includes(q.spec.toLowerCase())?`<p class="flag">Specification "${esc(q.spec)}" is not listed for this item.</p>`:'';
+  const val=c==='potential'?'<p class="flag">Technical validation required before use.</p>':'';
+  const why=c==='exact'?'Part number and manufacturer match your search. Stock is only as current as the last supplier check.':'Similar part with a different part number. Do not treat it as an interchangeable replacement until a qualified person validates the fit.';
+  return `<article class="res" style="--c:${col}">
+    <div><div class="kind">${label}</div><div class="small muted">${esc(r.status)}</div></div>
+    <div>
+      <h3>${esc(r.name)} <span class="mono muted">${esc(r.mfr)} ${esc(r.pn)}</span></h3>
+      <p class="muted small">${esc(r.sup)} · ${esc(r.cat)} · ${esc(r.loc)} · ${r.km?r.km+' km':'On site'}</p>
+      <p>Quantity ${r.qty==null?'<span class="muted">not listed</span>':r.qty} · ${money(r.price)} · Last verified: ${esc(r.ver)}</p>
+      ${val}${short}${spec}
+      <details><summary>View details</summary><p class="det">${why}</p></details>
+    </div>
+    <div class="acts"><button class="primary" data-rfq="${r.id}">Request quotation</button></div>
+  </article>`;
+}
+
+function runSearch(){
+  const q={kind:kindOf($('#f-name').value),mfr:$('#f-mfr').value.trim(),pn:$('#f-pn').value.trim(),spec:$('#f-spec').value.trim(),qty:Math.max(1,+$('#f-qty').value||1),loc:$('#f-loc').value.trim(),urg:$('#f-urg').value};
+  lastQ={qty:q.qty,loc:q.loc,urg:q.urg};
+  const rk={exact:0,potential:1},m=$('#sort').value;
+  const list=DATA.map(r=>({r,c:classify(r,q)})).filter(x=>x.c);
+  list.sort((a,b)=>{
+    const d=a.r.km-b.r.km;
+    if(m==='near')return d;
+    if(m==='verified')return (b.r.status==='Verified')-(a.r.status==='Verified')||rk[a.c]-rk[b.c]||d;
+    if(m==='price')return (a.r.price??1e9)-(b.r.price??1e9);
+    if(m==='qty')return (b.r.qty??-1)-(a.r.qty??-1);
+    return rk[a.c]-rk[b.c]||d;
+  });
+  $('#sum').textContent=list.length?`${list.length} source${list.length>1?'s':''} found. Distances are fixed demo values.`:'';
+  $('#results').innerHTML=list.length?list.map(x=>row(x,q)).join(''):'<p class="empty">No listings match. Try a part name such as bearing, belt or sensor.</p>';
+}
+
+function openRFQ(id,q=lastQ){
+  renderRFQSelect();
+  $('#r-part').value=id;$('#r-qty').value=q.qty;$('#r-loc').value=q.loc;$('#r-urg').value=q.urg;
+  partNote();location.hash='rfq';
+}
+
+function renderRFQSelect(){
+  const cur=$('#r-part').value;
+  $('#r-part').innerHTML=DATA.map(r=>`<option value="${r.id}">${esc(r.name)} · ${esc(r.mfr)} ${esc(r.pn)} · ${esc(r.sup)}</option>`).join('')||'<option value="">Add a part first</option>';
+  if(cur)$('#r-part').value=cur;
+  partNote();
+}
+function partNote(){const r=DATA.find(d=>d.id===$('#r-part').value);$('#r-note').hidden=!r?.flag;}
+
+function renderRFQ(){
+  const n=s=>RFQS.filter(x=>x.st===s).length;
+  $('#counts').textContent=`Active ${RFQS.length-n('Completed')} · Pending responses ${n('Sent')} · Received quotations ${n('Quoted')} · Completed ${n('Completed')}`;
+  $('#rlist').innerHTML=RFQS.length?RFQS.map(x=>{
+    const [col,label]=ST[x.st];
+    const btn=x.st==='Sent'?`<button data-sim="${x.id}">Simulate supplier reply</button>`:x.st==='Quoted'?`<button data-done="${x.id}">Mark completed</button>`:'';
+    return `<article class="rq" style="--c:${col}">
+      <div><h3>${esc(x.part.name)} <span class="mono muted">${esc(x.part.pn)}</span></h3>
+      <p class="muted small">${x.id} · ${esc(x.part.sup)} · ${x.qty} units · ${esc(x.urg)} · Deliver to ${esc(x.loc)}</p>
+      ${x.msg?`<p class="muted small">Note: ${esc(x.msg)}</p>`:''}
+      ${x.quote?`<p>${esc(x.quote)}</p>`:''}</div>
+      <div class="acts"><span class="kind">${label}</span>${btn}</div>
+    </article>`;
+  }).join(''):'<p class="empty">No requests yet. Send one from a search result or use the form.</p>';
+}
+
+function renderInv(){
+  const q=$('#inv-q').value.trim().toLowerCase();
+  const rows=DATA.filter(r=>!q||[r.name,r.mfr,r.pn,r.sup].join(' ').toLowerCase().includes(q));
+  $('#inv-count').textContent=`${rows.length} of ${DATA.length} records`;
+  $('#inv').innerHTML=rows.length?rows.map(r=>`<tr>
+    <td><b>${esc(r.name)}</b><div class="small muted">${esc(r.mfr)}${r.spec?' · '+esc(r.spec):''}</div></td>
+    <td class="mono">${esc(r.pn)}</td><td>${esc(r.sup)}</td>
+    <td><input type="number" min="0" value="${r.qty??''}" data-qty="${r.id}" aria-label="Quantity for ${esc(r.pn)}" style="width:90px"></td>
+    <td>${r.price==null?'—':'₹'+r.price}</td>
+    <td><select data-st="${r.id}" aria-label="Status for ${esc(r.pn)}">${['Verified','Unconfirmed','Unavailable'].map(s=>`<option${s===r.status?' selected':''}>${s}</option>`).join('')}</select></td>
+    <td><button class="danger" data-del="${r.id}">Delete</button></td>
+  </tr>`).join(''):'<tr><td colspan="7" class="empty">No records match this search.</td></tr>';
+}
+
+function renderSups(){
+  $('#sups').innerHTML=SUPS.map(([n,c,l])=>{
+    const items=DATA.filter(r=>r.sup===n),v=items.filter(r=>r.status==='Verified').length;
+    const st=!items.length?'No listings':v===items.length?'All listings verified':v?`${v} of ${items.length} listings verified`:'No listings verified yet';
+    return `<div class="sup" style="--c:var(--cyan)">
+      <div><h3>${esc(n)}</h3><p class="muted small">${esc(c)} · ${esc(l)} (approximate)</p></div>
+      <div>${items.length} listed part${items.length===1?'':'s'}<p class="muted small" style="margin:2px 0 0">${st}</p></div>
+      <div><button data-quote="${items[0]?.id||''}" ${items.length?'':'disabled'}>Request quotation</button></div>
+    </div>`;
+  }).join('');
+}
+
+const VIEWS=['home','search','rfq','inventory','suppliers'];
+function route(){
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'home';
+  VIEWS.forEach(x=>$('#'+x).hidden=x!==v);
+  document.querySelectorAll('nav a').forEach(a=>a.dataset.nav===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(v==='search')runSearch();
+  scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+$('#sform').onsubmit=e=>{e.preventDefault();runSearch();};
+$('#sort').onchange=runSearch;
+$('#results').onclick=e=>{const b=e.target.closest('[data-rfq]');if(b)openRFQ(b.dataset.rfq);};
+$('#sups').onclick=e=>{const b=e.target.closest('[data-quote]');if(b&&b.dataset.quote)openRFQ(b.dataset.quote);};
+$('#r-part').onchange=partNote;
+
+$('#rform').onsubmit=e=>{
+  e.preventDefault();
+  const r=DATA.find(d=>d.id===$('#r-part').value),qty=+$('#r-qty').value,loc=$('#r-loc').value.trim();
+  if(!r)return toast('Add a part to inventory first.');
+  if(!(qty>=1))return toast('Enter a quantity of at least 1.');
+  if(!loc)return toast('Enter a delivery location.');
+  RFQS.unshift({id:'RFQ-'+(++uid),part:r,qty,urg:$('#r-urg').selectedOptions[0].text,loc,msg:$('#r-msg').value.trim(),st:'Sent',quote:''});
+  $('#r-msg').value='';renderRFQ();
+  toast(`Request recorded for ${r.sup}. Demo only, not delivered to a real supplier.`);
+};
+$('#rlist').onclick=e=>{
+  const s=e.target.closest('[data-sim]'),d=e.target.closest('[data-done]');
+  if(s){
+    const x=RFQS.find(y=>y.id===s.dataset.sim);x.st='Quoted';
+    x.quote=x.part.flag?'Simulated reply: fit must be validated before the supplier confirms a price.':x.part.price==null?'Simulated reply: price to be confirmed by the supplier.':`Simulated reply: ${money(x.part.price)} per unit, ${money(x.part.price*x.qty)} total (demo price).`;
+    renderRFQ();toast('Simulated supplier reply received.');
+  }
+  if(d){const x=RFQS.find(y=>y.id===d.dataset.done);x.st='Completed';renderRFQ();toast('RFQ marked completed.');}
+};
+
+$('#inv-q').oninput=renderInv;
+$('#inv').onchange=e=>{
+  const q=e.target.dataset.qty,st=e.target.dataset.st;
+  if(q){const r=DATA.find(d=>d.id===q),v=e.target.value.trim();r.qty=v===''?null:Math.max(0,+v);toast(`Quantity updated for ${r.pn}.`);}
+  if(st){const r=DATA.find(d=>d.id===st);r.status=e.target.value;if(r.status==='Verified'&&r.ver==='none yet')r.ver='20 Dec 2026, demo edit';toast(`Status set to ${r.status.toLowerCase()}.`);}
+  renderSups();
+};
+$('#inv').onclick=e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  const [r]=DATA.splice(DATA.findIndex(d=>d.id===b.dataset.del),1);
+  renderInv();renderRFQSelect();renderSups();toast(`Deleted demo record ${r.pn}.`);
+};
+$('#aform').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('#a-name').value.trim(),pn=$('#a-pn').value.trim();
+  if(!name||!pn){$('#aerr').textContent='Part name and part number are required.';return;}
+  $('#aerr').textContent='';
+  const price=$('#a-price').value;
+  DATA.push({id:'n'+(++uid),name,mfr:$('#a-mfr').value.trim()||'Unbranded',pn,kind:$('#a-kind').value,spec:$('#a-spec').value.trim(),sup:'Your store (demo)',cat:'Your store',loc:'On site',km:0,qty:Math.max(0,+$('#a-qty').value||0),price:price?+price:null,status:$('#a-status').value,ver:'none yet'});
+  e.target.reset();renderInv();renderRFQSelect();renderSups();
+  toast('Part added to demo inventory.');
+};
+
+renderInv();renderRFQSelect();renderRFQ();renderSups();route();
+</script>
+</body>
+</html>
