@@ -29,3 +29,10 @@ Team — Chhole-Bhature
 - Tanushree Wakde
 
 Junction 2027 | The Missing Spare Part
+Live Demo
+
+Explore the SPARELINQ prototype:
+
+https://helpful-parfait-2efac4.netlify.app
+
+Note: This prototype currently uses demonstration inventory and supplier data.
